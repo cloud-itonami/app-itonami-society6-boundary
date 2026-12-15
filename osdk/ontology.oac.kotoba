@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-society6-boundary
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.society6actorboundary.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-society6-boundary")
+  (:iri-base "https://itonami.cloud/ns/society6-actor-boundary#")
+
+  (class :society6-actor-boundary/CellSpec
+    (:extends [:kotoba/Resource])
+    (:implements [:society6-actor-boundary/DomainGovernedArtifact])
+    (:primary-key :society6-actor-boundary/cellId)
+    (:required [:society6-actor-boundary/cellId :society6-actor-boundary/cellName :society6-actor-boundary/targetCollection :society6-actor-boundary/gateCount :society6-actor-boundary/isActive :society6-actor-boundary/lastModified :society6-actor-boundary/planId])
+    (:invariant "Any contract test that introspects cell-specs must remain valid when new cells are added; no test may hard-code cell counts.")
+    (:meaning "Dynamic introspection of cell specifications"))
+
+  (class :society6-actor-boundary/CommonGate
+    (:extends [:kotoba/Resource])
+    (:implements [:society6-actor-boundary/DomainGovernedArtifact])
+    (:primary-key :society6-actor-boundary/gateId)
+    (:required [:society6-actor-boundary/gateId :society6-actor-boundary/gateName :society6-actor-boundary/gatePredicate :society6-actor-boundary/isBlocking :society6-actor-boundary/evaluationOrder :society6-actor-boundary/lastEvaluated :society6-actor-boundary/cellId])
+    (:invariant "Gates must be evaluated in evaluationOrder sequence; a cell may only produce effects when all its required gates are satisfied in order.")
+    (:meaning "Deterministic evaluation ordering of gates"))
+
+  (class :society6-actor-boundary/CellPlan
+    (:extends [:kotoba/Resource])
+    (:implements [:society6-actor-boundary/DomainGovernedArtifact])
+    (:primary-key :society6-actor-boundary/planId)
+    (:required [:society6-actor-boundary/planId :society6-actor-boundary/planVersion :society6-actor-boundary/totalCells :society6-actor-boundary/totalGates :society6-actor-boundary/isExecutable :society6-actor-boundary/testId :society6-actor-boundary/identityId])
+    (:invariant "The CellPlan.isExecutable field must always be false in this repository; execution belongs exclusively to app-society6.")
+    (:meaning "Enforcement that the boundary repo never executes effects"))
+
+  (class :society6-actor-boundary/IdentityRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:society6-actor-boundary/DomainGovernedArtifact])
+    (:primary-key :society6-actor-boundary/identityId)
+    (:required [:society6-actor-boundary/identityId :society6-actor-boundary/didValue :society6-actor-boundary/manifestDid :society6-actor-boundary/localDid :society6-actor-boundary/disagreementType :society6-actor-boundary/resolvedAt])
+    (:invariant "An IdentityRecord is considered resolved only when all three DID sources (did.json, manifest, local) agree or an explicit override is record")
+    (:meaning "Tracking of DID disagreements across identity sources"))
+
+  (class :society6-actor-boundary/ContractTest
+    (:extends [:kotoba/Resource])
+    (:implements [:society6-actor-boundary/DomainGovernedArtifact])
+    (:primary-key :society6-actor-boundary/testId)
+    (:required [:society6-actor-boundary/testId :society6-actor-boundary/testName :society6-actor-boundary/introspectsCellSpecs :society6-actor-boundary/assertionCount :society6-actor-boundary/lastRun :society6-actor-boundary/isPassing :society6-actor-boundary/claimId])
+    (:invariant "Every DocClaim must reference a specific source file and be verifiable by tools/verify_docs_claims.kotoba; unverifiable claims must be flagg")
+    (:meaning "Ensuring documentation claims are machine-checkable"))
+
+  (class :society6-actor-boundary/DocClaim
+    (:extends [:kotoba/Resource])
+    (:implements [:society6-actor-boundary/DomainGovernedArtifact])
+    (:primary-key :society6-actor-boundary/claimId)
+    (:required [:society6-actor-boundary/claimId :society6-actor-boundary/claimText :society6-actor-boundary/sourceFile :society6-actor-boundary/isVerified :society6-actor-boundary/verifiedAt :society6-actor-boundary/verificationTool])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A verifiable claim made in documentation (README, quickstart, ADR) that can be checked by verify_docs_claims.kotoba."))
+
+  (relation :society6-actor-boundary/cellPlanContainsCell
+    (:from :society6-actor-boundary/CellPlan)
+    (:to :society6-actor-boundary/CellSpec)
+    (:foreign-key :society6-actor-boundary/planId))
+
+  (relation :society6-actor-boundary/cellSpecRequiresGate
+    (:from :society6-actor-boundary/CellSpec)
+    (:to :society6-actor-boundary/CommonGate)
+    (:foreign-key :society6-actor-boundary/cellId))
+
+  (relation :society6-actor-boundary/contractTestValidatesPlan
+    (:from :society6-actor-boundary/ContractTest)
+    (:to :society6-actor-boundary/CellPlan)
+    (:foreign-key :society6-actor-boundary/testId))
+
+  (relation :society6-actor-boundary/docClaimVerifiedByTest
+    (:from :society6-actor-boundary/DocClaim)
+    (:to :society6-actor-boundary/ContractTest)
+    (:foreign-key :society6-actor-boundary/claimId))
+
+  (relation :society6-actor-boundary/identityRecordReferencedByManifest
+    (:from :society6-actor-boundary/IdentityRecord)
+    (:to :society6-actor-boundary/CellPlan)
+    (:foreign-key :society6-actor-boundary/identityId))
+
+  (action :society6-actor-boundary/compose-cell-plan
+    (:target :society6-actor-boundary/CellPlan)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Composes a new cell plan by collecting all active CellSpecs and their required CommonGates into an ordered effect plan. Does not execute — only plans."))
+
+  (action :society6-actor-boundary/validate-gate-predicate
+    (:target :society6-actor-boundary/CommonGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Validates that a gate predicate expression is syntactically correct and references only known cell-spec identifiers."))
+
+  (action :society6-actor-boundary/resolve-identity-disagreement
+    (:target :society6-actor-boundary/IdentityRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an identity record as resolved by recording the authoritative DID source and timestamp."))
+
+  (action :society6-actor-boundary/run-contract-test
+    (:target :society6-actor-boundary/ContractTest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records the result of a contract test run, updating isPassing and lastRun fields. Introspects cell-specs dynamically."))
+
+  (action :society6-actor-boundary/verify-doc-claim
+    (:target :society6-actor-boundary/DocClaim)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes verification of a documentation claim against the current state of cell-specs and gates, updating isVerified status."))
+
+)
