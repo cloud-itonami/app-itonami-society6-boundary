@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,75 +34,145 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-society6-boundary under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
+
+export const objCellPlan = defineObject({
+  apiName: "CellPlan",
+  displayName: "Cell Plan",
+  pluralDisplayName: "Cell Plans",
+  description: "A pure-function plan describing which cells may write to which collections under which gate conditions, without executing side effects.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    planVersion: str(),
+    cellCount: int(),
+    gateCount: int(),
+    isExecutable: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
 
 export const objCellSpec = defineObject({
   apiName: "CellSpec",
   displayName: "Cell Specification",
   pluralDisplayName: "Cell Specifications",
-  description: "A single cell within the Society6 actor boundary that defines what data a cell is permitted to write to which collection under which gate conditions.",
-  primaryKeyPropertyApiName: "cellId",
-  titlePropertyApiName: "cellId",
+  description: "Individual cell definition within a cell plan, specifying target collection and write intent.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    cellId: str(),
+    entityId: str(),
     cellName: str(),
     targetCollection: str(),
-    gateCount: int(),
-    isActive: bool(),
-    lastModified: ts(),
-    planId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    writeIntent: str(),
+    requiredGates: str(),
+    priority: int(),
+    isEnabled: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,47 +182,24 @@ export const objCommonGate = defineObject({
   apiName: "CommonGate",
   displayName: "Common Gate",
   pluralDisplayName: "Common Gates",
-  description: "A gate condition that must be satisfied before a cell may produce a put-record effect. Gates are shared across cells and enforce boundary invariants.",
-  primaryKeyPropertyApiName: "gateId",
-  titlePropertyApiName: "gateId",
+  description: "A gate predicate that must be satisfied before a cell may proceed with its write intent.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    gateId: str(),
+    entityId: str(),
     gateName: str(),
-    gatePredicate: str(),
-    isBlocking: bool(),
-    evaluationOrder: int(),
-    lastEvaluated: ts(),
-    cellId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCellPlan = defineObject({
-  apiName: "CellPlan",
-  displayName: "Cell Plan",
-  pluralDisplayName: "Cell Plans",
-  description: "The composed plan that maps all cell specs and their gate dependencies into an ordered sequence of MST put-record effects.",
-  primaryKeyPropertyApiName: "planId",
-  titlePropertyApiName: "planId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    planId: str(),
-    planVersion: str(),
-    totalCells: int(),
-    totalGates: int(),
-    isExecutable: bool(),
-    testId: str(),
-    identityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    predicateExpression: str(),
+    isEgressPermitted: bool(),
+    admissionMode: str(),
+    lastEvaluatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -159,21 +209,25 @@ export const objIdentityRecord = defineObject({
   apiName: "IdentityRecord",
   displayName: "Identity Record",
   pluralDisplayName: "Identity Records",
-  description: "A record capturing one of the three-way identity disagreements documented in ADR-0001, tracking DID, actor manifest, and local identity resolution.",
-  primaryKeyPropertyApiName: "identityId",
-  titlePropertyApiName: "identityId",
+  description: "Record capturing three-way identity disagreement between actor manifest, DID document, and runtime attestation.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    identityId: str(),
-    didValue: str(),
-    manifestDid: str(),
-    localDid: str(),
+    entityId: str(),
+    actorDid: str(),
+    docDid: str(),
+    runtimeDid: str(),
     disagreementType: str(),
+    isResolved: bool(),
     resolvedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -183,22 +237,25 @@ export const objContractTest = defineObject({
   apiName: "ContractTest",
   displayName: "Contract Test",
   pluralDisplayName: "Contract Tests",
-  description: "A contract test that introspects cell-specs and verifies boundary invariants without requiring JVM execution.",
-  primaryKeyPropertyApiName: "testId",
-  titlePropertyApiName: "testId",
+  description: "A contract test that introspects cell-specs and validates gate satisfaction without requiring JVM execution.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    testId: str(),
+    entityId: str(),
     testName: str(),
-    introspectsCellSpecs: bool(),
-    assertionCount: int(),
-    lastRun: ts(),
+    cellsIntrospected: int(),
+    gatesValidated: int(),
     isPassing: bool(),
-    claimId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastRunAt: ts(),
+    requiresJvm: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -208,47 +265,50 @@ export const objDocClaim = defineObject({
   apiName: "DocClaim",
   displayName: "Document Claim",
   pluralDisplayName: "Document Claims",
-  description: "A verifiable claim made in documentation (README, quickstart, ADR) that can be checked by verify_docs_claims.kotoba.",
-  primaryKeyPropertyApiName: "claimId",
-  titlePropertyApiName: "claimId",
+  description: "A verifiable claim about documentation content, used to ensure docs match implementation reality.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    claimId: str(),
+    entityId: str(),
     claimText: str(),
     sourceFile: str(),
     isVerified: bool(),
+    verificationDigest: str(),
     verifiedAt: ts(),
-    verificationTool: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkCellPlanContainsCell = defineLink({
-  apiName: "cellPlanContainsCell",
+export const linkCellPlanContainsCellSpec = defineLink({
+  apiName: "cellPlanContainsCellSpec",
   one: {
     object: objCellPlan,
     metadata: {
-      apiName: "cellPlans",
-      displayName: "cellPlans",
-      pluralDisplayName: "cellPlans",
+      apiName: "cellSpecs",
+      displayName: "cellSpecs",
+      pluralDisplayName: "cellSpecs",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objCellSpec,
     metadata: {
-      apiName: "cells",
-      displayName: "cells",
-      pluralDisplayName: "cells",
+      apiName: "parentCellPlan",
+      displayName: "parentCellPlan",
+      pluralDisplayName: "parentCellPlan",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "planId",
+  manyForeignKeyProperty: "entityId",
 });
 
 export const linkCellSpecRequiresGate = defineLink({
@@ -256,123 +316,150 @@ export const linkCellSpecRequiresGate = defineLink({
   one: {
     object: objCellSpec,
     metadata: {
-      apiName: "requiringCells",
-      displayName: "requiringCells",
-      pluralDisplayName: "requiringCells",
+      apiName: "requiredGatesViaCellSpecRequiresGate",
+      displayName: "requiredGatesViaCellSpecRequiresGate",
+      pluralDisplayName: "requiredGatesViaCellSpecRequiresGate",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objCommonGate,
     metadata: {
-      apiName: "gates",
-      displayName: "gates",
-      pluralDisplayName: "gates",
+      apiName: "referencingCellSpecs",
+      displayName: "referencingCellSpecs",
+      pluralDisplayName: "referencingCellSpecs",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "cellId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkContractTestValidatesPlan = defineLink({
-  apiName: "contractTestValidatesPlan",
+export const linkContractTestValidatesCellPlan = defineLink({
+  apiName: "contractTestValidatesCellPlan",
   one: {
     object: objContractTest,
     metadata: {
-      apiName: "validatingTests",
-      displayName: "validatingTests",
-      pluralDisplayName: "validatingTests",
+      apiName: "validatedCellPlans",
+      displayName: "validatedCellPlans",
+      pluralDisplayName: "validatedCellPlans",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objCellPlan,
     metadata: {
-      apiName: "plan",
-      displayName: "plan",
-      pluralDisplayName: "plan",
+      apiName: "validatingContractTests",
+      displayName: "validatingContractTests",
+      pluralDisplayName: "validatingContractTests",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "testId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkDocClaimVerifiedByTest = defineLink({
-  apiName: "docClaimVerifiedByTest",
-  one: {
-    object: objDocClaim,
-    metadata: {
-      apiName: "claims",
-      displayName: "claims",
-      pluralDisplayName: "claims",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objContractTest,
-    metadata: {
-      apiName: "verifyingTest",
-      displayName: "verifyingTest",
-      pluralDisplayName: "verifyingTest",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "claimId",
-});
-
-export const linkIdentityRecordReferencedByManifest = defineLink({
-  apiName: "identityRecordReferencedByManifest",
+export const linkIdentityRecordGatesCellPlan = defineLink({
+  apiName: "identityRecordGatesCellPlan",
   one: {
     object: objIdentityRecord,
     metadata: {
-      apiName: "identityRecords",
-      displayName: "identityRecords",
-      pluralDisplayName: "identityRecords",
+      apiName: "gatedCellPlans",
+      displayName: "gatedCellPlans",
+      pluralDisplayName: "gatedCellPlans",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objCellPlan,
     metadata: {
-      apiName: "planRef5",
-      displayName: "planRef5",
-      pluralDisplayName: "planRef5",
+      apiName: "gatingIdentityRecord",
+      displayName: "gatingIdentityRecord",
+      pluralDisplayName: "gatingIdentityRecord",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "identityId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDocClaimVerifiesContractTest = defineLink({
+  apiName: "docClaimVerifiesContractTest",
+  one: {
+    object: objDocClaim,
+    metadata: {
+      apiName: "verifiedContractTests",
+      displayName: "verifiedContractTests",
+      pluralDisplayName: "verifiedContractTests",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objContractTest,
+    metadata: {
+      apiName: "verifyingDocClaims",
+      displayName: "verifyingDocClaims",
+      pluralDisplayName: "verifyingDocClaims",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "society6BoundaryToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "society6BoundaryGovernedRecords",
+      displayName: "society6BoundaryGovernedRecords",
+      pluralDisplayName: "society6BoundaryGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCellPlan,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "society6BoundaryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "society6BoundaryDomainItems",
+      displayName: "society6BoundaryDomainItems",
+      pluralDisplayName: "society6BoundaryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCellPlan,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionComposeCellPlan = defineCreateObjectAction({
   objectType: objCellPlan,
   apiName: "compose-cell-plan",
   displayName: "Compose Cell Plan",
-  description: "Composes a new cell plan by collecting all active CellSpecs and their required CommonGates into an ordered effect plan. Does not execute — only plans.",
+  description: "Compose a new cell plan from available cell specs and gate definitions, producing a pure-function plan without executing side effects.",
   status: "active",
   parameterConfiguration: {
-    planId: reqStr(),
+    entityId: reqStr(),
     planVersion: reqStr(),
-    totalCells: reqInt(),
-    totalGates: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionValidateGatePredicate = defineCreateObjectAction({
-  objectType: objCommonGate,
-  apiName: "validate-gate-predicate",
-  displayName: "Validate Gate Predicate",
-  description: "Validates that a gate predicate expression is syntactically correct and references only known cell-spec identifiers.",
-  status: "active",
-  parameterConfiguration: {
-    gateId: reqStr(),
-    gateName: reqStr(),
-    gatePredicate: reqStr(),
-    isBlocking: reqBool(),
+    cellCount: reqInt(),
+    gateCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -385,13 +472,13 @@ export const actionResolveIdentityDisagreement = defineCreateObjectAction({
   objectType: objIdentityRecord,
   apiName: "resolve-identity-disagreement",
   displayName: "Resolve Identity Disagreement",
-  description: "Marks an identity record as resolved by recording the authoritative DID source and timestamp.",
+  description: "Resolve a three-way identity disagreement between actor manifest, DID document, and runtime attestation per ADR-0001.",
   status: "active",
   parameterConfiguration: {
-    identityId: reqStr(),
-    didValue: reqStr(),
-    manifestDid: reqStr(),
-    localDid: reqStr(),
+    entityId: reqStr(),
+    actorDid: reqStr(),
+    docDid: reqStr(),
+    runtimeDid: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -404,13 +491,32 @@ export const actionRunContractTest = defineCreateObjectAction({
   objectType: objContractTest,
   apiName: "run-contract-test",
   displayName: "Run Contract Test",
-  description: "Records the result of a contract test run, updating isPassing and lastRun fields. Introspects cell-specs dynamically.",
+  description: "Execute a contract test that introspects cell-specs and validates gate satisfaction without requiring JVM.",
   status: "active",
   parameterConfiguration: {
-    testId: reqStr(),
+    entityId: reqStr(),
     testName: reqStr(),
-    introspectsCellSpecs: reqBool(),
-    assertionCount: reqInt(),
+    cellsIntrospected: reqInt(),
+    gatesValidated: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionValidateGatePredicate = defineCreateObjectAction({
+  objectType: objCommonGate,
+  apiName: "validate-gate-predicate",
+  displayName: "Validate Gate Predicate",
+  description: "Validate a gate predicate expression against current cell spec requirements and egress posture.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    gateName: reqStr(),
+    predicateExpression: reqStr(),
+    isEgressPermitted: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -423,10 +529,10 @@ export const actionVerifyDocClaim = defineCreateObjectAction({
   objectType: objDocClaim,
   apiName: "verify-doc-claim",
   displayName: "Verify Document Claim",
-  description: "Executes verification of a documentation claim against the current state of cell-specs and gates, updating isVerified status.",
+  description: "Verify a documentation claim against the current implementation state using the verify_docs_claims tool.",
   status: "active",
   parameterConfiguration: {
-    claimId: reqStr(),
+    entityId: reqStr(),
     claimText: reqStr(),
     sourceFile: reqStr(),
     isVerified: reqBool(),

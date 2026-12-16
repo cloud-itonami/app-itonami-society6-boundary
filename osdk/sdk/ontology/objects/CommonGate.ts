@@ -17,31 +17,39 @@ import type {
 
 export namespace CommonGate {
   export type PropertyKeys =
-    | 'cellId'
+    | 'admissionMode'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'evaluationOrder'
+    | 'entityId'
     | 'executionMode'
-    | 'gateId'
     | 'gateName'
-    | 'gatePredicate'
     | 'governanceStatus'
-    | 'isBlocking'
-    | 'lastEvaluated'
+    | 'isEgressPermitted'
+    | 'lastEvaluatedAt'
+    | 'ontologyVerificationState'
+    | 'predicateExpression'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly gates: $SingleLinkAccessor<CellSpec>;
+    readonly referencingCellSpecs: $SingleLinkAccessor<CellSpec>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CellId'
+     *   display name: 'AdmissionMode'
      */
-    readonly cellId: $PropType['string'] | undefined;
+    readonly admissionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,9 +65,9 @@ export namespace CommonGate {
     /**
      *   property status: active
      *
-     *   display name: 'EvaluationOrder'
+     *   display name: 'EntityId'
      */
-    readonly evaluationOrder: $PropType['integer'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -69,21 +77,9 @@ export namespace CommonGate {
     /**
      *   property status: active
      *
-     *   display name: 'GateId'
-     */
-    readonly gateId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'GateName'
      */
     readonly gateName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'GatePredicate'
-     */
-    readonly gatePredicate: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -93,15 +89,33 @@ export namespace CommonGate {
     /**
      *   property status: active
      *
-     *   display name: 'IsBlocking'
+     *   display name: 'IsEgressPermitted'
      */
-    readonly isBlocking: $PropType['boolean'] | undefined;
+    readonly isEgressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastEvaluated'
+     *   display name: 'LastEvaluatedAt'
      */
-    readonly lastEvaluated: $PropType['timestamp'] | undefined;
+    readonly lastEvaluatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PredicateExpression'
+     */
+    readonly predicateExpression: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -135,16 +149,16 @@ export interface CommonGate extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CommonGate';
-  primaryKeyApiName: 'gateId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CommonGate.ObjectSet;
     props: CommonGate.Props;
     linksType: CommonGate.Links;
     strictProps: CommonGate.StrictProps;
-    requiredProps: 'gateId';
+    requiredProps: 'entityId';
     apiName: 'CommonGate';
-    description: 'A gate condition that must be satisfied before a cell may produce a put-record effect. Gates are shared across cells and enforce boundary invariants.';
+    description: 'A gate predicate that must be satisfied before a cell may proceed with its write intent.';
     displayName: 'Common Gate';
     icon: {
       type: 'blueprint';
@@ -153,24 +167,30 @@ export interface CommonGate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gates: $ObjectMetadata.Link<CellSpec, false>;
+      referencingCellSpecs: $ObjectMetadata.Link<CellSpec, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'gateId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CellId'
+       *   display name: 'AdmissionMode'
        */
-      cellId: $PropertyDef<'string', 'nullable', 'single'>;
+      admissionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,9 +206,9 @@ export interface CommonGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EvaluationOrder'
+       *   display name: 'EntityId'
        */
-      evaluationOrder: $PropertyDef<'integer', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,21 +218,9 @@ export interface CommonGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GateId'
-       */
-      gateId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GateName'
        */
       gateName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'GatePredicate'
-       */
-      gatePredicate: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,15 +230,33 @@ export interface CommonGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsBlocking'
+       *   display name: 'IsEgressPermitted'
        */
-      isBlocking: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isEgressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastEvaluated'
+       *   display name: 'LastEvaluatedAt'
        */
-      lastEvaluated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastEvaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PredicateExpression'
+       */
+      predicateExpression: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +272,7 @@ export interface CommonGate extends $ObjectTypeDefinition {
     };
     rid: 'ri.CommonGate';
     status: 'ACTIVE';
-    titleProperty: 'gateId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +282,7 @@ export const CommonGate = {
   type: 'object',
   apiName: 'CommonGate',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'gateId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CommonGate',

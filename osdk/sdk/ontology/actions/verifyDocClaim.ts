@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyDocClaim {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    claimId: {
-      displayName: 'ClaimId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     claimText: {
@@ -35,6 +35,12 @@ export namespace verifyDocClaim {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -52,6 +58,18 @@ export namespace verifyDocClaim {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     sourceFile: {
       displayName: 'SourceFile';
@@ -71,8 +89,8 @@ export namespace verifyDocClaim {
       nullable: false;
       type: 'string';
     };
-    verificationTool: {
-      displayName: 'VerificationTool';
+    verificationDigest: {
+      displayName: 'VerificationDigest';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,10 +104,10 @@ export namespace verifyDocClaim {
   };
 
   /**
-   * Executes verification of a documentation claim against the current state of cell-specs and gates, updating isVerified status.
+   * Verify a documentation claim against the current implementation state using the verify_docs_claims tool.
    */
   export interface Params {
-    readonly claimId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly claimText: ActionParam.PrimitiveType<'string'>;
 
@@ -97,11 +115,17 @@ export namespace verifyDocClaim {
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly isVerified: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sourceFile: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +133,7 @@ export namespace verifyDocClaim {
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly verificationTool?: ActionParam.PrimitiveType<'string'> | null;
+    readonly verificationDigest?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly verifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
   }
@@ -117,7 +141,7 @@ export namespace verifyDocClaim {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Executes verification of a documentation claim against the current state of cell-specs and gates, updating isVerified status.
+     * Verify a documentation claim against the current implementation state using the verify_docs_claims tool.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyDocClaim.Params,
@@ -132,29 +156,32 @@ export namespace verifyDocClaim {
 }
 
 /**
- * Executes verification of a documentation claim against the current state of cell-specs and gates, updating isVerified status.
+ * Verify a documentation claim against the current implementation state using the verify_docs_claims tool.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} claimId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} claimText
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isVerified
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sourceFile
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} [verificationTool]
+ * @param {ActionParam.PrimitiveType<"string">} [verificationDigest]
  * @param {ActionParam.PrimitiveType<"timestamp">} [verifiedAt]
  */
 export interface verifyDocClaim extends ActionDefinition<verifyDocClaim.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyDocClaim';
-    description: 'Executes verification of a documentation claim against the current state of cell-specs and gates, updating isVerified status.';
+    description: 'Verify a documentation claim against the current implementation state using the verify_docs_claims tool.';
     displayName: 'Verify Document Claim';
     modifiedEntities: {
       DocClaim: {
