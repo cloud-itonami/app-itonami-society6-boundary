@@ -18,38 +18,41 @@ import type {
 
 export namespace ContractTest {
   export type PropertyKeys =
-    | 'assertionCount'
-    | 'claimId'
+    | 'canonicalTargetId'
+    | 'cellsIntrospected'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
+    | 'gatesValidated'
     | 'governanceStatus'
-    | 'introspectsCellSpecs'
     | 'isPassing'
-    | 'lastRun'
-    | 'testId'
+    | 'lastRunAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requiresJvm'
     | 'testName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly validatingTests: CellPlan.ObjectSet;
-    readonly verifyingTest: $SingleLinkAccessor<DocClaim>;
+    readonly validatedCellPlans: CellPlan.ObjectSet;
+    readonly verifyingDocClaims: $SingleLinkAccessor<DocClaim>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssertionCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assertionCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ClaimId'
+     *   display name: 'CellsIntrospected'
      */
-    readonly claimId: $PropType['string'] | undefined;
+    readonly cellsIntrospected: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -65,9 +68,21 @@ export namespace ContractTest {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GatesValidated'
+     */
+    readonly gatesValidated: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -77,27 +92,33 @@ export namespace ContractTest {
     /**
      *   property status: active
      *
-     *   display name: 'IntrospectsCellSpecs'
-     */
-    readonly introspectsCellSpecs: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IsPassing'
      */
     readonly isPassing: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastRun'
+     *   display name: 'LastRunAt'
      */
-    readonly lastRun: $PropType['timestamp'] | undefined;
+    readonly lastRunAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TestId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly testId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequiresJvm'
+     */
+    readonly requiresJvm: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +158,16 @@ export interface ContractTest extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ContractTest';
-  primaryKeyApiName: 'testId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ContractTest.ObjectSet;
     props: ContractTest.Props;
     linksType: ContractTest.Links;
     strictProps: ContractTest.StrictProps;
-    requiredProps: 'testId';
+    requiredProps: 'entityId';
     apiName: 'ContractTest';
-    description: 'A contract test that introspects cell-specs and verifies boundary invariants without requiring JVM execution.';
+    description: 'A contract test that introspects cell-specs and validates gate satisfaction without requiring JVM execution.';
     displayName: 'Contract Test';
     icon: {
       type: 'blueprint';
@@ -155,31 +176,31 @@ export interface ContractTest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      validatingTests: $ObjectMetadata.Link<CellPlan, true>;
-      verifyingTest: $ObjectMetadata.Link<DocClaim, false>;
+      validatedCellPlans: $ObjectMetadata.Link<CellPlan, true>;
+      verifyingDocClaims: $ObjectMetadata.Link<DocClaim, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'testId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AssertionCount'
+       *   display name: 'CanonicalTargetId'
        */
-      assertionCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ClaimId'
+       *   display name: 'CellsIntrospected'
        */
-      claimId: $PropertyDef<'string', 'nullable', 'single'>;
+      cellsIntrospected: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,9 +216,21 @@ export interface ContractTest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GatesValidated'
+       */
+      gatesValidated: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,27 +240,33 @@ export interface ContractTest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IntrospectsCellSpecs'
-       */
-      introspectsCellSpecs: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IsPassing'
        */
       isPassing: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastRun'
+       *   display name: 'LastRunAt'
        */
-      lastRun: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TestId'
+       *   display name: 'OntologyVerificationState'
        */
-      testId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequiresJvm'
+       */
+      requiresJvm: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +288,7 @@ export interface ContractTest extends $ObjectTypeDefinition {
     };
     rid: 'ri.ContractTest';
     status: 'ACTIVE';
-    titleProperty: 'testId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +298,7 @@ export const ContractTest = {
   type: 'object',
   apiName: 'ContractTest',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'testId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ContractTest',

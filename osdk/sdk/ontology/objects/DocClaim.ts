@@ -17,30 +17,33 @@ import type {
 
 export namespace DocClaim {
   export type PropertyKeys =
-    | 'claimId'
+    | 'canonicalTargetId'
     | 'claimText'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sourceFile'
     | 'updatedAt'
     | 'validationDigest'
-    | 'verificationTool'
+    | 'verificationDigest'
     | 'verifiedAt';
 
   export interface Links {
-    readonly claims: ContractTest.ObjectSet;
+    readonly verifiedContractTests: ContractTest.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ClaimId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly claimId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,6 +65,12 @@ export namespace DocClaim {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -77,6 +86,18 @@ export namespace DocClaim {
      *   display name: 'IsVerified'
      */
     readonly isVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -98,9 +119,9 @@ export namespace DocClaim {
     /**
      *   property status: active
      *
-     *   display name: 'VerificationTool'
+     *   display name: 'VerificationDigest'
      */
-    readonly verificationTool: $PropType['string'] | undefined;
+    readonly verificationDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +149,16 @@ export interface DocClaim extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DocClaim';
-  primaryKeyApiName: 'claimId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DocClaim.ObjectSet;
     props: DocClaim.Props;
     linksType: DocClaim.Links;
     strictProps: DocClaim.StrictProps;
-    requiredProps: 'claimId';
+    requiredProps: 'entityId';
     apiName: 'DocClaim';
-    description: 'A verifiable claim made in documentation (README, quickstart, ADR) that can be checked by verify_docs_claims.kotoba.';
+    description: 'A verifiable claim about documentation content, used to ensure docs match implementation reality.';
     displayName: 'Document Claim';
     icon: {
       type: 'blueprint';
@@ -146,24 +167,24 @@ export interface DocClaim extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      claims: $ObjectMetadata.Link<ContractTest, true>;
+      verifiedContractTests: $ObjectMetadata.Link<ContractTest, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'claimId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ClaimId'
+       *   display name: 'CanonicalTargetId'
        */
-      claimId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,6 +206,12 @@ export interface DocClaim extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -200,6 +227,18 @@ export interface DocClaim extends $ObjectTypeDefinition {
        *   display name: 'IsVerified'
        */
       isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,9 +260,9 @@ export interface DocClaim extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VerificationTool'
+       *   display name: 'VerificationDigest'
        */
-      verificationTool: $PropertyDef<'string', 'nullable', 'single'>;
+      verificationDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface DocClaim extends $ObjectTypeDefinition {
     };
     rid: 'ri.DocClaim';
     status: 'ACTIVE';
-    titleProperty: 'claimId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const DocClaim = {
   type: 'object',
   apiName: 'DocClaim',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'claimId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DocClaim',

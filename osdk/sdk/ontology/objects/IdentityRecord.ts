@@ -17,24 +17,40 @@ import type {
 
 export namespace IdentityRecord {
   export type PropertyKeys =
+    | 'actorDid'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'didValue'
     | 'disagreementType'
+    | 'docDid'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'identityId'
-    | 'localDid'
-    | 'manifestDid'
+    | 'isResolved'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'resolvedAt'
+    | 'runtimeDid'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly identityRecords: CellPlan.ObjectSet;
+    readonly gatedCellPlans: CellPlan.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActorDid'
+     */
+    readonly actorDid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,21 +60,27 @@ export namespace IdentityRecord {
     /**
      *   property status: active
      *
-     *   display name: 'DidValue'
-     */
-    readonly didValue: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'DisagreementType'
      */
     readonly disagreementType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
+     *   display name: 'DocDid'
+     */
+    readonly docDid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -74,27 +96,33 @@ export namespace IdentityRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IdentityId'
+     *   display name: 'IsResolved'
      */
-    readonly identityId: $PropType['string'];
+    readonly isResolved: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LocalDid'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly localDid: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ManifestDid'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly manifestDid: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ResolvedAt'
      */
     readonly resolvedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RuntimeDid'
+     */
+    readonly runtimeDid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +156,16 @@ export interface IdentityRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'IdentityRecord';
-  primaryKeyApiName: 'identityId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: IdentityRecord.ObjectSet;
     props: IdentityRecord.Props;
     linksType: IdentityRecord.Links;
     strictProps: IdentityRecord.StrictProps;
-    requiredProps: 'identityId';
+    requiredProps: 'entityId';
     apiName: 'IdentityRecord';
-    description: 'A record capturing one of the three-way identity disagreements documented in ADR-0001, tracking DID, actor manifest, and local identity resolution.';
+    description: 'Record capturing three-way identity disagreement between actor manifest, DID document, and runtime attestation.';
     displayName: 'Identity Record';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,30 @@ export interface IdentityRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      identityRecords: $ObjectMetadata.Link<CellPlan, true>;
+      gatedCellPlans: $ObjectMetadata.Link<CellPlan, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'identityId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActorDid'
+       */
+      actorDid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,21 +207,27 @@ export interface IdentityRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DidValue'
-       */
-      didValue: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'DisagreementType'
        */
       disagreementType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
+       *   display name: 'DocDid'
+       */
+      docDid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +243,33 @@ export interface IdentityRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IdentityId'
+       *   display name: 'IsResolved'
        */
-      identityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      isResolved: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LocalDid'
+       *   display name: 'OntologyVerificationState'
        */
-      localDid: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ManifestDid'
+       *   display name: 'RepositoryAnchorId'
        */
-      manifestDid: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ResolvedAt'
        */
       resolvedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RuntimeDid'
+       */
+      runtimeDid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +285,7 @@ export interface IdentityRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.IdentityRecord';
     status: 'ACTIVE';
-    titleProperty: 'identityId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +295,7 @@ export const IdentityRecord = {
   type: 'object',
   apiName: 'IdentityRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'identityId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.IdentityRecord',

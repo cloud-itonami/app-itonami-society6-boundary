@@ -18,32 +18,35 @@ import type {
 
 export namespace CellSpec {
   export type PropertyKeys =
-    | 'cellId'
+    | 'canonicalTargetId'
     | 'cellName'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'gateCount'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastModified'
-    | 'planId'
+    | 'isEnabled'
+    | 'ontologyVerificationState'
+    | 'priority'
+    | 'repositoryAnchorId'
+    | 'requiredGates'
     | 'targetCollection'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'writeIntent';
 
   export interface Links {
-    readonly cells: $SingleLinkAccessor<CellPlan>;
-    readonly requiringCells: CommonGate.ObjectSet;
+    readonly parentCellPlan: $SingleLinkAccessor<CellPlan>;
+    readonly requiredGatesViaCellSpecRequiresGate: CommonGate.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CellId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cellId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -65,15 +68,15 @@ export namespace CellSpec {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'EntityId'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'GateCount'
+     *   display name: 'ExecutionMode'
      */
-    readonly gateCount: $PropType['integer'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,21 +86,33 @@ export namespace CellSpec {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsEnabled'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isEnabled: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PlanId'
+     *   display name: 'Priority'
      */
-    readonly planId: $PropType['string'] | undefined;
+    readonly priority: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequiredGates'
+     */
+    readonly requiredGates: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -116,6 +131,12 @@ export namespace CellSpec {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WriteIntent'
+     */
+    readonly writeIntent: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,16 +158,16 @@ export interface CellSpec extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CellSpec';
-  primaryKeyApiName: 'cellId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CellSpec.ObjectSet;
     props: CellSpec.Props;
     linksType: CellSpec.Links;
     strictProps: CellSpec.StrictProps;
-    requiredProps: 'cellId';
+    requiredProps: 'entityId';
     apiName: 'CellSpec';
-    description: 'A single cell within the Society6 actor boundary that defines what data a cell is permitted to write to which collection under which gate conditions.';
+    description: 'Individual cell definition within a cell plan, specifying target collection and write intent.';
     displayName: 'Cell Specification';
     icon: {
       type: 'blueprint';
@@ -155,25 +176,25 @@ export interface CellSpec extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      cells: $ObjectMetadata.Link<CellPlan, false>;
-      requiringCells: $ObjectMetadata.Link<CommonGate, true>;
+      parentCellPlan: $ObjectMetadata.Link<CellPlan, false>;
+      requiredGatesViaCellSpecRequiresGate: $ObjectMetadata.Link<CommonGate, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'cellId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CellId'
+       *   display name: 'CanonicalTargetId'
        */
-      cellId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,15 +216,15 @@ export interface CellSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'EntityId'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GateCount'
+       *   display name: 'ExecutionMode'
        */
-      gateCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,21 +234,33 @@ export interface CellSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsEnabled'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'OntologyVerificationState'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PlanId'
+       *   display name: 'Priority'
        */
-      planId: $PropertyDef<'string', 'nullable', 'single'>;
+      priority: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequiredGates'
+       */
+      requiredGates: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,10 +279,16 @@ export interface CellSpec extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WriteIntent'
+       */
+      writeIntent: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.CellSpec';
     status: 'ACTIVE';
-    titleProperty: 'cellId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +298,7 @@ export const CellSpec = {
   type: 'object',
   apiName: 'CellSpec',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'cellId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CellSpec',

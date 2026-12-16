@@ -1,0 +1,42 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-society6-boundary
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.society6boundary.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-society6-boundary")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 5)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 2420)
+    (:md/sha256 "4150c634173b9cd55133b8796212dad1f6c9f709e7db2a23f09c6d85123c0569"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 851)
+    (:md/sha256 "5e1809adbf0027249442b65eafa97c5a07ecda3689f530d63ae9a5485070c16e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 6487)
+    (:md/sha256 "bbfd7667353c4200b9649d3e887801f87bbaa9f9a06b25a56cb891febea6ea7f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/adr/0001-record-the-three-way-identity-disagreement.md")
+    (:md/role :adr)
+    (:md/bytes 4656)
+    (:md/sha256 "f577d04e90804134085c5ece17b097a23922ed9d1066658a6a48a5df7ba1437a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 8802)
+    (:md/sha256 "0cc492aa037b601891a44783c163c3ecab8aac1eaaf4739c140c5e71c35e6b5b"))
+
+)

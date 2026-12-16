@@ -4,6 +4,8 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CellSpec } from './CellSpec.js';
 import type { ContractTest } from './ContractTest.js';
 import type { IdentityRecord } from './IdentityRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,27 +21,42 @@ import type {
 
 export namespace CellPlan {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'cellCount'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
+    | 'gateCount'
     | 'governanceStatus'
-    | 'identityId'
     | 'isExecutable'
-    | 'planId'
+    | 'ontologyVerificationState'
     | 'planVersion'
-    | 'testId'
-    | 'totalCells'
-    | 'totalGates'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly cellPlans: CellSpec.ObjectSet;
-    readonly plan: $SingleLinkAccessor<ContractTest>;
-    readonly planRef5: $SingleLinkAccessor<IdentityRecord>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly cellSpecs: CellSpec.ObjectSet;
+    readonly gatingIdentityRecord: $SingleLinkAccessor<IdentityRecord>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly validatingContractTests: $SingleLinkAccessor<ContractTest>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CellCount'
+     */
+    readonly cellCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -55,9 +72,21 @@ export namespace CellPlan {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GateCount'
+     */
+    readonly gateCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -67,21 +96,15 @@ export namespace CellPlan {
     /**
      *   property status: active
      *
-     *   display name: 'IdentityId'
-     */
-    readonly identityId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IsExecutable'
      */
     readonly isExecutable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PlanId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly planId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -91,21 +114,9 @@ export namespace CellPlan {
     /**
      *   property status: active
      *
-     *   display name: 'TestId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly testId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TotalCells'
-     */
-    readonly totalCells: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TotalGates'
-     */
-    readonly totalGates: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,16 +150,16 @@ export interface CellPlan extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CellPlan';
-  primaryKeyApiName: 'planId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CellPlan.ObjectSet;
     props: CellPlan.Props;
     linksType: CellPlan.Links;
     strictProps: CellPlan.StrictProps;
-    requiredProps: 'planId';
+    requiredProps: 'entityId';
     apiName: 'CellPlan';
-    description: 'The composed plan that maps all cell specs and their gate dependencies into an ordered sequence of MST put-record effects.';
+    description: 'A pure-function plan describing which cells may write to which collections under which gate conditions, without executing side effects.';
     displayName: 'Cell Plan';
     icon: {
       type: 'blueprint';
@@ -157,20 +168,34 @@ export interface CellPlan extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      cellPlans: $ObjectMetadata.Link<CellSpec, true>;
-      plan: $ObjectMetadata.Link<ContractTest, false>;
-      planRef5: $ObjectMetadata.Link<IdentityRecord, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      cellSpecs: $ObjectMetadata.Link<CellSpec, true>;
+      gatingIdentityRecord: $ObjectMetadata.Link<IdentityRecord, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      validatingContractTests: $ObjectMetadata.Link<ContractTest, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'planId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CellCount'
+       */
+      cellCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,9 +211,21 @@ export interface CellPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GateCount'
+       */
+      gateCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,21 +235,15 @@ export interface CellPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IdentityId'
-       */
-      identityId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IsExecutable'
        */
       isExecutable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PlanId'
+       *   display name: 'OntologyVerificationState'
        */
-      planId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,21 +253,9 @@ export interface CellPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TestId'
+       *   display name: 'RepositoryAnchorId'
        */
-      testId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TotalCells'
-       */
-      totalCells: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TotalGates'
-       */
-      totalGates: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -252,7 +271,7 @@ export interface CellPlan extends $ObjectTypeDefinition {
     };
     rid: 'ri.CellPlan';
     status: 'ACTIVE';
-    titleProperty: 'planId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -262,7 +281,7 @@ export const CellPlan = {
   type: 'object',
   apiName: 'CellPlan',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'planId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CellPlan',

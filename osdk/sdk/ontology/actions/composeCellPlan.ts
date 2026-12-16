@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace composeCellPlan {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    cellCount: {
+      displayName: 'CellCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,22 +35,28 @@ export namespace composeCellPlan {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
+    gateCount: {
+      displayName: 'GateCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    identityId: {
-      displayName: 'IdentityId';
-      multiplicity: false;
-      nullable: true;
       type: 'string';
     };
     isExecutable: {
@@ -47,10 +65,10 @@ export namespace composeCellPlan {
       nullable: true;
       type: 'boolean';
     };
-    planId: {
-      displayName: 'PlanId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     planVersion: {
@@ -59,23 +77,11 @@ export namespace composeCellPlan {
       nullable: false;
       type: 'string';
     };
-    testId: {
-      displayName: 'TestId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
-    };
-    totalCells: {
-      displayName: 'TotalCells';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    totalGates: {
-      displayName: 'TotalGates';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +98,32 @@ export namespace composeCellPlan {
   };
 
   /**
-   * Composes a new cell plan by collecting all active CellSpecs and their required CommonGates into an ordered effect plan. Does not execute — only plans.
+   * Compose a new cell plan from available cell specs and gate definitions, producing a pure-function plan without executing side effects.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly cellCount: ActionParam.PrimitiveType<'integer'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly gateCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly identityId?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly isExecutable?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly planId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly planVersion: ActionParam.PrimitiveType<'string'>;
 
-    readonly testId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly totalCells: ActionParam.PrimitiveType<'integer'>;
-
-    readonly totalGates: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace composeCellPlan {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Composes a new cell plan by collecting all active CellSpecs and their required CommonGates into an ordered effect plan. Does not execute — only plans.
+     * Compose a new cell plan from available cell specs and gate definitions, producing a pure-function plan without executing side effects.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: composeCellPlan.Params,
@@ -140,30 +148,31 @@ export namespace composeCellPlan {
 }
 
 /**
- * Composes a new cell plan by collecting all active CellSpecs and their required CommonGates into an ordered effect plan. Does not execute — only plans.
+ * Compose a new cell plan from available cell specs and gate definitions, producing a pure-function plan without executing side effects.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} cellCount
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"integer">} gateCount
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [identityId]
  * @param {ActionParam.PrimitiveType<"boolean">} [isExecutable]
- * @param {ActionParam.PrimitiveType<"string">} planId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} planVersion
- * @param {ActionParam.PrimitiveType<"string">} [testId]
- * @param {ActionParam.PrimitiveType<"integer">} totalCells
- * @param {ActionParam.PrimitiveType<"integer">} totalGates
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface composeCellPlan extends ActionDefinition<composeCellPlan.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'composeCellPlan';
-    description: 'Composes a new cell plan by collecting all active CellSpecs and their required CommonGates into an ordered effect plan. Does not execute — only plans.';
+    description: 'Compose a new cell plan from available cell specs and gate definitions, producing a pure-function plan without executing side effects.';
     displayName: 'Compose Cell Plan';
     modifiedEntities: {
       CellPlan: {
